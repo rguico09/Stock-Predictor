@@ -6,7 +6,7 @@ A machine learning pipeline that predicts whether a stock or index will go **up 
 
 ---
 
-## 🏗️ What it does
+## What it does
 
 1. **Ingests historical price data** from Yahoo Finance via `yfinance` ([raw_data.py](file:///Users/rianelaurenceguico/Personal/Projects/Stock%20Predictor/Stock-Predictor/src/raw_data.py)).
 2. **Cleans and structures** the raw data, aligning columns and index parameters ([process_data.py](file:///Users/rianelaurenceguico/Personal/Projects/Stock%20Predictor/Stock-Predictor/src/process_data.py)).
@@ -18,7 +18,7 @@ A machine learning pipeline that predicts whether a stock or index will go **up 
 
 ---
 
-## 📂 Project Structure
+## Project Structure
 
 ```
 stock-predictor/
@@ -50,7 +50,7 @@ stock-predictor/
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### 1. Installation
 
@@ -75,7 +75,7 @@ brew install libomp
 
 ---
 
-## 💻 Usage & CLI Guide
+## Usage & CLI Guide
 
 Run the pipeline steps sequentially from the project root:
 
@@ -111,7 +111,7 @@ Launches the interactive dashboard in your default browser at `http://localhost:
 
 ---
 
-## 📊 Technical Indicators Engineered
+## Technical Indicators Engineered
 
 * **Moving Averages**: 5, 10, and 20-day Simple (SMA) and Exponential (EMA) values.
 * **Momentum**: MACD Line, Signal Line, Histogram, and Rate of Change (ROC 5, 10, 20 days).
@@ -122,7 +122,7 @@ Launches the interactive dashboard in your default browser at `http://localhost:
 
 ---
 
-## 📈 Evaluation Approach
+## Evaluation Approach
 
 Time-series data cannot use randomised splits since they cause **data leakage** by letting models look into the future. 
 
@@ -132,7 +132,7 @@ Instead, this project implements a strict time-ordered pipeline:
 
 ---
 
-## 💡 Potential Extensions
+## Potential Extensions
 
 * Support multiple tickers with a portfolio view.
 * Add a React + Recharts frontend for a richer, customised dashboard interface.
