@@ -1,27 +1,41 @@
-# downloads raw OHLCV data for specified tickers
-# and saves it to data/raw
+# downloads raw OHLCV data for specified tickers and saves it to data/raw
 
-import yfinance as yf
-import pandas as pd
 import datetime
+import time
+
+import pandas as pd
+import yfinance as yf
+
+from src import config
 
 
-# ticker (symbol), period (time in years)
-def load_data(ticker, period):
+def load_data(ticker: str, years: int = config.HISTORY_YEARS) -> pd.DataFrame:
     end_date = datetime.datetime.today()
-    start_date = end_date - datetime.timedelta(period*365)
-    
-    data = yf.download(ticker, start=start_date, end=end_date)
-    df = pd.DataFrame(data)
+    start_date = end_date - datetime.timedelta(days=years * 365)
 
-    return df
+    return yf.download(
+        ticker,
+        start=start_date,
+        end=end_date,
+        auto_adjust=True,
+        multi_level_index=False,
+        progress=False,
+    )
 
-# can change tickers according to what you want
-ticker_symbols = ["ES=F", "NQ=F", "QQQ", "AAPL", "NVDA", "AMZN"]
 
-for ticker in ticker_symbols:
-    file_path = f"data/raw/{ticker}.csv"
-        
-    df = pd.DataFrame(load_data(ticker, 5))
-    df = df.reset_index()
-    df.to_csv(file_path, index=False)
+def download_raw(ticker: str, years: int = config.HISTORY_YEARS) -> bool:
+    """Download a ticker and save it to data/raw. Returns False if nothing came back."""
+    df = load_data(ticker, years)
+    if df.empty:
+        return False
+
+    config.RAW_DIR.mkdir(parents=True, exist_ok=True)
+    df.reset_index().to_csv(config.raw_path(ticker), index=False)
+    return True
+
+
+if __name__ == "__main__":
+    for ticker in dict.fromkeys(config.TICKERS + config.MARKET_TICKERS):
+        ok = download_raw(ticker)
+        print(f"{ticker:6s} {'ok' if ok else 'NO DATA'}")
+        time.sleep(1)  # slight delay to avoid rate limiting

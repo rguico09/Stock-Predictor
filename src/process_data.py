@@ -1,25 +1,49 @@
-# takes the raw OHLCV data of each ticker and cleans them
-# and saves it to data/processed
+# takes the raw OHLCV data of each ticker, cleans it and saves it to data/processed
+
+import time
 
 import pandas as pd
 
-def clean_data(ticker):
-    raw_path = f"data/raw/{ticker}.csv"
-    processed_path = f"data/processed/{ticker}_cleaned.csv"
+from src import config
+from src.raw_data import download_raw
 
-    # load data, skipping the "noisy" 2nd row
-    df = pd.read_csv(raw_path, header=[0, 1], index_col=0)
 
-    # flatten the multi-index headers
-    df.columns = df.columns.get_level_values(0)
+def clean_data(ticker: str) -> pd.DataFrame:
+    df = pd.read_csv(config.raw_path(ticker), index_col=0)
+
+    # Older yfinance exports have extra header rows (e.g. ",AAPL,AAPL,...");
+    # anything whose index isn't a date is dropped.
+    df.index = pd.to_datetime(df.index, errors="coerce")
+    df = df[df.index.notna()]
     df.index.name = "date"
-    df.columns = [col.lower().replace(' ', '_') for col in df.columns]
 
-    df = df.ffill()
+    df.columns = [col.lower().replace(" ", "_") for col in df.columns]
+    df = df[["open", "high", "low", "close", "volume"]].apply(pd.to_numeric, errors="coerce")
+    df = df[~df.index.duplicated(keep="last")].sort_index().ffill()
 
-    df.to_csv(processed_path)
+    config.PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+    df.to_csv(config.processed_path(ticker))
+    return df
 
-ticker_symbols = ["ES=F", "NQ=F", "QQQ", "AAPL", "NVDA", "AMZN"]
 
-for ticker in ticker_symbols:
+def sync_ticker(ticker: str) -> bool:
+    """Download and clean a ticker plus the market context series its features need."""
+    if not download_raw(ticker):
+        return False
     clean_data(ticker)
+
+    for market_ticker in config.MARKET_TICKERS:
+        if market_ticker != ticker:
+            time.sleep(1)
+            if download_raw(market_ticker):
+                clean_data(market_ticker)
+    return True
+
+
+if __name__ == "__main__":
+    for ticker in dict.fromkeys(config.TICKERS + config.MARKET_TICKERS):
+        if config.raw_path(ticker).exists():
+            clean_data(ticker)
+            print(f"cleaned {ticker}")
+        else:
+            print(f"skipped {ticker} (no raw file; run src.raw_data first)")
